@@ -5,6 +5,11 @@ intent: 'Keep the app course source-faithful without duplicate review work or mi
 on:
   schedule: weekly
   workflow_dispatch:
+jobs:
+  activation:
+    if: github.repository == 'github/awesome-copilot'
+  agent:
+    if: github.repository == 'github/awesome-copilot'
 permissions:
   contents: read
   pull-requests: read

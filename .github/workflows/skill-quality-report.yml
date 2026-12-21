@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   nightly-scan:
+    if: github.repository == 'github/awesome-copilot'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code

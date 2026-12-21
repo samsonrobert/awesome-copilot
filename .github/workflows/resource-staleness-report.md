@@ -2,6 +2,11 @@
 description: Weekly report identifying stale and aging resources across agents, prompts, instructions, hooks, and skills folders
 on:
   schedule: weekly
+jobs:
+  activation:
+    if: github.repository == 'github/awesome-copilot'
+  agent:
+    if: github.repository == 'github/awesome-copilot'
 permissions:
   contents: read
   copilot-requests: write
