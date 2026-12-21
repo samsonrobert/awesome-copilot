@@ -4,6 +4,11 @@ description: "Daily check for new GitHub Copilot features and updates. Opens a P
 on:
   schedule: daily
   workflow_dispatch:
+jobs:
+  activation:
+    if: github.repository == 'github/awesome-copilot'
+  agent:
+    if: github.repository == 'github/awesome-copilot'
 permissions:
   contents: read
   copilot-requests: write
