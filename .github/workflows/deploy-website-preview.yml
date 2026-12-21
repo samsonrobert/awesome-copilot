@@ -71,18 +71,18 @@ jobs:
         run: npm run website:build
 
       - name: Setup Pages
-        if: github.event.pull_request.head.repo.full_name == github.repository # Not a fork
+        if: github.event.repository.fork == false && github.event.pull_request.head.repo.full_name == github.repository # Not a fork
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
 
       - name: Upload artifact
-        if: github.event.pull_request.head.repo.full_name == github.repository # Not a fork
+        if: github.event.repository.fork == false && github.event.pull_request.head.repo.full_name == github.repository # Not a fork
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: "./website/dist"
 
   # Deployment job
   deploy:
-    if: github.event.pull_request.head.repo.full_name == github.repository # Not a fork
+    if: github.event.repository.fork == false && github.event.pull_request.head.repo.full_name == github.repository # Not a fork
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

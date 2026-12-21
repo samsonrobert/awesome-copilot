@@ -5,6 +5,11 @@ intent: 'Keep the JetBrains workshop source-faithful, with one reviewable PR per
 on:
   schedule: weekly
   workflow_dispatch:
+jobs:
+  activation:
+    if: github.repository == 'github/awesome-copilot'
+  agent:
+    if: github.repository == 'github/awesome-copilot'
 permissions:
   contents: read
   pull-requests: read

@@ -3,6 +3,11 @@ name: "Advanced Copilot CLI Content Sync"
 description: "Weekly check for updates to github-samples/advanced-copilot-cli. Opens a PR to keep the Learning Hub mirror aligned when substantive upstream course changes are detected."
 on:
   schedule: weekly
+jobs:
+  activation:
+    if: github.repository == 'github/awesome-copilot'
+  agent:
+    if: github.repository == 'github/awesome-copilot'
 permissions:
   contents: read
   copilot-requests: write

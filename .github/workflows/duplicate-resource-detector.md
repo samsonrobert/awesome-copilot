@@ -2,6 +2,11 @@
 description: Weekly scan of agents, instructions, and skills to identify potential duplicate resources and report them for review
 on:
   schedule: weekly
+jobs:
+  activation:
+    if: github.repository == 'github/awesome-copilot'
+  agent:
+    if: github.repository == 'github/awesome-copilot'
 permissions:
   contents: read
   issues: read

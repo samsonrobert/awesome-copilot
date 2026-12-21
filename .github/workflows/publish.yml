@@ -77,10 +77,18 @@ jobs:
             local branch="$1"
             local worktree_dir="$2"
             local publish_ref="$3"
+            local base_ref=""
 
-            git fetch origin "${branch}"
-            marketplace_base_sha="$(git rev-parse "origin/${branch}")"
-            git worktree add --force --detach "${worktree_dir}" "origin/${branch}"
+            if git fetch origin "${branch}"; then
+              marketplace_base_sha="$(git rev-parse "origin/${branch}")"
+              base_ref="origin/${branch}"
+            else
+              echo "Branch ${branch} does not exist yet; initializing it from ${SOURCE_BRANCH}."
+              git fetch origin "${SOURCE_BRANCH}"
+              marketplace_base_sha=""
+              base_ref="origin/${SOURCE_BRANCH}"
+            fi
+            git worktree add --force --detach "${worktree_dir}" "${base_ref}"
 
             rsync -a --delete \
               --exclude '.git' \
@@ -98,10 +106,9 @@ jobs:
 
           publish_branch "${MARKETPLACE_BRANCH}" "${marketplace_worktree_dir}" "${marketplace_publish_ref}"
 
-          git fetch origin "${MARKETPLACE_BRANCH}"
-          current_marketplace_tip="$(git rev-parse "origin/${MARKETPLACE_BRANCH}")"
+          current_marketplace_tip="$(git ls-remote --heads origin "${MARKETPLACE_BRANCH}" | awk 'NR == 1 {print $1}')"
           if [[ "${current_marketplace_tip}" != "${marketplace_base_sha}" ]]; then
-            echo "Remote branch tip changed: ${MARKETPLACE_BRANCH} expected ${marketplace_base_sha}, got ${current_marketplace_tip}"
+            echo "Remote branch tip changed: ${MARKETPLACE_BRANCH} expected '${marketplace_base_sha:-<missing>}', got '${current_marketplace_tip:-<missing>}'"
             echo "Concurrent branch update detected during publish. Please rerun the publish workflow."
             exit 1
           fi
@@ -112,6 +119,7 @@ jobs:
           echo "Successfully published to ${MARKETPLACE_BRANCH}"
 
       - name: Dispatch website deployment
+        if: github.repository == 'github/awesome-copilot'
         run: gh workflow run deploy-website.yml --ref "${WEBSITE_DEPLOY_REF}"
         env:
           GH_TOKEN: ${{ github.token }}
